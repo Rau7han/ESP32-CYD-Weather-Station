@@ -37,6 +37,7 @@ struct WeatherState {
 };
 int32_t bengaluruDay(time_t utc);
 void buildDailyForecast(const WeatherPoint* points, size_t count, time_t nowUtc, DayForecast (&days)[4]);
+const DayForecast* forecastForDay(const DayForecast (&days)[4], int32_t localDay);
 const char* weatherIconName(uint16_t conditionId, const char* apiIcon);
 const char* windDirection(int degrees);
 int wrapPage(int page);

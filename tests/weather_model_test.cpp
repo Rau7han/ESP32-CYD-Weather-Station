@@ -28,6 +28,16 @@ int main() {
   points[0].timestamp = midnightIst + 3 * 86400 + 12 * 3600;
   buildDailyForecast(points, 1, midnightIst, days);
   assert(!days[0].valid && !days[1].valid && days[2].valid && !days[3].valid);
+  assert(forecastForDay(days, day + 2) == nullptr);
+  WeatherPoint dailyPoints[4];
+  for (int i = 0; i < 4; ++i) dailyPoints[i].timestamp = midnightIst + (i + 1) * 86400 + 43200;
+  const time_t nextMidnightIst = midnightIst + 86400;
+  buildDailyForecast(dailyPoints, 4, nextMidnightIst - 1, days);
+  assert(forecastForDay(days, bengaluruDay(nextMidnightIst - 1) + 1) == &days[0]);
+  const int32_t tomorrowAfterRollover = bengaluruDay(nextMidnightIst) + 1;
+  assert(forecastForDay(days, tomorrowAfterRollover) == &days[1]);
+  assert(forecastForDay(days, tomorrowAfterRollover + 2) == &days[3]);
+  assert(forecastForDay(days, tomorrowAfterRollover + 3) == nullptr);
   assert(std::strcmp(weatherIconName(800, "01n"), "clear-night") == 0);
   assert(std::strcmp(weatherIconName(801, "02d"), "partly-cloudy-day") == 0);
   assert(std::strcmp(weatherIconName(500, "10d"), "lightRain") == 0);

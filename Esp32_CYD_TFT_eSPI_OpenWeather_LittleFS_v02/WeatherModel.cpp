@@ -22,6 +22,12 @@ void buildDailyForecast(const WeatherPoint* points, size_t count, time_t nowUtc,
     day.valid = true;
   }
 }
+const DayForecast* forecastForDay(const DayForecast (&days)[4], int32_t localDay) {
+  for (const DayForecast& day : days) {
+    if (day.valid && day.localDay == localDay) return &day;
+  }
+  return nullptr;
+}
 const char* weatherIconName(uint16_t id, const char* icon) {
   const bool night = icon && strlen(icon) >= 3 && icon[2] == 'n';
   if (id >= 200 && id < 300) return "thunderstorm";

@@ -128,12 +128,14 @@ void home(const WeatherState& s, bool refreshing) {
   text(current.valid ? number(p.pressure) + " hPa" : "-- hPa", 12, 85, 98, CYAN);
   text("UV " + uvText(s), 224, 90, 86, uvColor(s), 1, 2);
   divider(101);
+  const int32_t firstDay = bengaluruDay(time(nullptr)) + 1;
   for (int i = 0; i < 4; ++i) {
-    const DayForecast& d = s.days[i]; const int x = 10 + i * 75;
-    String day = localTimeText(static_cast<time_t>(d.localDay) * 86400 - IST_OFFSET_SECONDS, "%a"); day.toUpperCase();
-    text(d.valid ? day : "---", x, 107, 74, YELLOW, 1, 1);
-    text(d.valid ? number(d.high) + " / " + number(d.low) + " C" : "-- / --", x, 120, 74, WHITE, 1, 1);
-    weatherIcon(d.representative, x + 20, 134, 34);
+    const DayForecast* d = forecastForDay(s.days, firstDay + i);
+    const int x = 10 + i * 75;
+    String day = d ? localTimeText(d->representative.timestamp, "%a") : "---"; day.toUpperCase();
+    text(day, x, 107, 74, YELLOW, 1, 1);
+    text(d ? number(d->high) + " / " + number(d->low) + " C" : "-- / --", x, 120, 74, WHITE, 1, 1);
+    weatherIcon(d ? d->representative : WeatherPoint{}, x + 20, 134, 34);
     if (i < 3) screen.drawFastVLine(x + 74, 106, 63, LINE);
   }
   divider(173);
@@ -158,14 +160,17 @@ void home(const WeatherState& s, bool refreshing) {
 }
 void forecastPage(const WeatherState& s) {
   header("Four-day forecast");
+  const int32_t firstDay = bengaluruDay(time(nullptr)) + 1;
   for (int i = 0; i < 4; ++i) {
-    const DayForecast& d = s.days[i]; const WeatherPoint& p = d.representative; const int y = 29 + i * 48;
-    if (!d.valid) { text("Waiting for forecast data", 12, y + 12, 296, MUTED, 2, 1); continue; }
+    const DayForecast* d = forecastForDay(s.days, firstDay + i);
+    const int y = 29 + i * 48;
+    if (!d) { text("Waiting for forecast data", 12, y + 12, 296, MUTED, 2, 1); continue; }
+    const WeatherPoint& p = d->representative;
     weatherIcon(p, 10, y + 3, 38);
     String date = localTimeText(p.timestamp, "%a %d"); date.toUpperCase();
     text(date, 55, y, 80, YELLOW);
-    text(number(d.high) + "/" + number(d.low) + " C", 136, y, 77, WHITE);
-    text("Rain " + number(d.rain, 1) + "mm", 215, y, 95, CYAN, 1, 2);
+    text(number(d->high) + "/" + number(d->low) + " C", 136, y, 77, WHITE);
+    text("Rain " + number(d->rain, 1) + "mm", 215, y, 95, CYAN, 1, 2);
     text(p.description, 55, y + 12, 250, WHITE);
     text("H " + String(p.humidity) + "%  P " + String(p.pressure) + "hPa", 55, y + 25, 157, CYAN);
     text("W " + number(p.wind, 1) + " " + windDirection(p.windDegrees), 215, y + 25, 95, WHITE, 1, 2);

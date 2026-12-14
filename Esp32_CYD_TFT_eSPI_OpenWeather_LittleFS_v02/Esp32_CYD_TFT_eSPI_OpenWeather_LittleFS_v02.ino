@@ -156,10 +156,14 @@ void loop() {
   const bool refreshing = weatherIsRefreshing();
   if (refreshing != wasRefreshing) { wasRefreshing = refreshing; dirty = true; }
   if (millis() - lastClockTick >= 1000) {
+    static int32_t lastLocalDay = 0;
     lastClockTick = millis();
     const time_t stamp = time(nullptr); const int minute = (stamp / 60) % 60;
+    const int32_t localDay = bengaluruDay(stamp);
     if (page == 3 || (page == 0 && minute != lastMinute)) dirty = true;
+    if ((page == 0 || page == 1) && localDay != lastLocalDay) dirty = true;
     lastMinute = minute;
+    lastLocalDay = localDay;
   }
   if (!calibrating && !fingerDown && autoCycle && millis() - lastPageChange >= AUTO_PAGE_INTERVAL_MS) changePage(page + 1);
   if (dirty && !calibrating) { renderPage(weather, page, autoCycle, refreshing); dirty = false; }
