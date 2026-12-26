@@ -116,7 +116,8 @@ void pollTouch() {
     if (millis() - fingerStart > 2000 && abs(endX - startX) < 20 && abs(endY - startY) < 20) startCalibration();
   } else if (fingerDown && millis() - lastFingerSeen > 70) {
     fingerDown = false;
-    if (millis() - fingerStart >= 35) {
+    // Measure contact before the release debounce.
+    if (lastFingerSeen - fingerStart >= 35) {
       Serial.printf("TOUCH %d,%d -> %d,%d\n", startX, startY, endX, endY);
       handleGesture(startX, startY, endX, endY);
     }
